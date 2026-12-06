@@ -58,7 +58,7 @@
 			 * prosjekt
 			 * tjeneste
 			 */
-			if (isset($GLOBALS['phpgw_info']['user']['apps']['rental']))
+			if (isset(\App\modules\phpgwapi\services\Settings::getInstance()->get('user')['apps']['rental']))
 			{
 				$fellesdata->update_customer_id();
 			}
@@ -89,7 +89,7 @@
 			{
 				$fellesdata->insert_values();
 
-				if (isset($GLOBALS['phpgw_info']['user']['apps']['rental']))
+				if (isset(\App\modules\phpgwapi\services\Settings::getInstance()->get('user')['apps']['rental']))
 				{
 					$this->update_rental_party();
 				}
@@ -169,12 +169,12 @@
 			/**
 			 * Bruker konffigurasjon fra '.ticket' - fordi denne definerer oppslaget mot fullmaktsregisteret ved bestilling.
 			 */
-			$config					= CreateObject('admin.soconfig', $GLOBALS['phpgw']->locations->get_id('property', '.ticket'));
+			$config					= CreateObject('admin.soconfig', (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.ticket'));
 			$this->soap_url			= $config->config_data['external_register']['url'];
 			$this->soap_username	= $config->config_data['external_register']['username'];
 			$this->soap_password	= $config->config_data['external_register']['password'];
 
-			$this->config = CreateObject('admin.soconfig', $GLOBALS['phpgw']->locations->get_id('property', '.admin'));
+			$this->config = CreateObject('admin.soconfig', (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.admin'));
 
 			if (!isset($this->config->config_data['fellesdata']) || !$this->config->config_data['fellesdata'])
 			{
@@ -236,8 +236,8 @@
 				'descr' => 'Password'
 				)
 			);
-			$GLOBALS['phpgw']->redirect_link('/index.php', array('menuaction' => 'admin.uiconfig2.list_attrib',
-				'section_id' => $receipt_section['section_id'], 'location_id' => $GLOBALS['phpgw']->locations->get_id('property', '.admin')));
+			phpgw::redirect_link('/index.php', array('menuaction' => 'admin.uiconfig2.list_attrib',
+				'section_id' => $receipt_section['section_id'], 'location_id' => (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.admin')));
 		}
 
 		/**
@@ -282,7 +282,7 @@
 			if (!$this->config->config_data['fellesdata']['host'] || !$this->ping($this->config->config_data['fellesdata']['host']))
 			{
 				$message = "Database server {$this->config->config_data['fellesdata']['host']} is not accessible";
-				phpgwapi_cache::message_set($message, 'error');
+				\App\modules\phpgwapi\services\Cache::message_set($message, 'error');
 				return false;
 			}
 
@@ -313,7 +313,7 @@
 		{
 			$table = 'fm_org_unit';
 
-			$db = & $GLOBALS['phpgw']->db;
+			$db = \App\Database\Db::getInstance();
 			$db->transaction_begin();
 			$db->query("UPDATE {$table} SET active = 0", __LINE__, __FILE__);
 			$units = $this->unit_ids;
@@ -326,8 +326,8 @@
 					'name' => $db->db_addslashes($unit['name']),
 					'arbeidssted' => $unit['arbeidssted'],
 					'created_on' => time(),
-					'created_by' => $GLOBALS['phpgw_info']['user']['account_id'],
-					'modified_by' => $GLOBALS['phpgw_info']['user']['account_id'],
+					'created_by' => \App\modules\phpgwapi\services\Settings::getInstance()->get('user')['account_id'],
+					'modified_by' => \App\modules\phpgwapi\services\Settings::getInstance()->get('user')['account_id'],
 					'modified_on' => time()
 				);
 
@@ -373,14 +373,14 @@
 				. " WHERE (customer_id = 0 OR customer_id IS NULL)"
 				. " AND (length(identifier) = 9 OR length(identifier) = 11)";
 
-			$GLOBALS['phpgw']->db->query($sql, __LINE__, __FILE__);
+			\App\Database\Db::getInstance()->query($sql, __LINE__, __FILE__);
 
 			$parties = array();
-			while ($GLOBALS['phpgw']->db->next_record())
+			while (\App\Database\Db::getInstance()->next_record())
 			{
 				$parties[] = array(
-					'id'	=> $GLOBALS['phpgw']->db->f('id'),
-					'identifier'	=> $GLOBALS['phpgw']->db->f('identifier')
+					'id'	=> \App\Database\Db::getInstance()->f('id'),
+					'identifier'	=> \App\Database\Db::getInstance()->f('identifier')
 				);
 			}
 
@@ -405,7 +405,7 @@
 						. " SET customer_id = {$customer_id}"
 						. " WHERE id = " . (int)$party['id'];
 		//			_debug_array($sql);
-					$GLOBALS['phpgw']->db->query($sql, __LINE__, __FILE__);
+					\App\Database\Db::getInstance()->query($sql, __LINE__, __FILE__);
 				}
 			}
 		}
@@ -446,24 +446,24 @@
  */
 			if($values)
 			{
-				$GLOBALS['phpgw']->db->query("UPDATE fm_external_project SET active = 0" , __LINE__, __FILE__);
+				\App\Database\Db::getInstance()->query("UPDATE fm_external_project SET active = 0" , __LINE__, __FILE__);
 			}
 
 			foreach ($values as $entry)
 			{
 				$active = $entry['status'] == 'C' ? 0 : 1;
-				$GLOBALS['phpgw']->db->query("SELECT id FROM fm_external_project WHERE id ='{$entry['dimValue']}'", __LINE__, __FILE__);
-				if($GLOBALS['phpgw']->db->next_record())
+				\App\Database\Db::getInstance()->query("SELECT id FROM fm_external_project WHERE id ='{$entry['dimValue']}'", __LINE__, __FILE__);
+				if(\App\Database\Db::getInstance()->next_record())
 				{
 					$sql = "UPDATE fm_external_project SET name = '{$entry['dimValue']} {$entry['description']}', active = {$active} WHERE id = '{$entry['dimValue']}'";
 				}
 				else
 				{
-					$name = $GLOBALS['phpgw']->db->db_addslashes("{$entry['dimValue']} {$entry['description']}");
+					$name = \App\Database\Db::getInstance()->db_addslashes("{$entry['dimValue']} {$entry['description']}");
 					$sql = "INSERT INTO fm_external_project (id, name, active)"
 						. " VALUES ('{$entry['dimValue']}', '{$name}',  {$active})";
 				}
-				$GLOBALS['phpgw']->db->query($sql, __LINE__, __FILE__);
+				\App\Database\Db::getInstance()->query($sql, __LINE__, __FILE__);
 			}
 
 		}
@@ -516,14 +516,14 @@
 
 			if($values)
 			{
-				$GLOBALS['phpgw']->db->query("UPDATE fm_eco_service SET active = 0" , __LINE__, __FILE__);
+				\App\Database\Db::getInstance()->query("UPDATE fm_eco_service SET active = 0" , __LINE__, __FILE__);
 			}
 
 			foreach ($values as $entry)
 			{
 				$active = $entry['status'] == 'C' ? 0 : 1;
-				$GLOBALS['phpgw']->db->query("SELECT id FROM fm_eco_service WHERE id =" . (int) $entry['dimValue'], __LINE__, __FILE__);
-				if($GLOBALS['phpgw']->db->next_record())
+				\App\Database\Db::getInstance()->query("SELECT id FROM fm_eco_service WHERE id =" . (int) $entry['dimValue'], __LINE__, __FILE__);
+				if(\App\Database\Db::getInstance()->next_record())
 				{
 					$sql = "UPDATE fm_eco_service SET name = '{$entry['dimValue']} {$entry['description']}', active = {$active} WHERE id = " . (int) $entry['dimValue'];
 				}
@@ -532,7 +532,7 @@
 					$sql = "INSERT INTO fm_eco_service (id, name, active)"
 						. " VALUES ({$entry['dimValue']}, '{$entry['dimValue']} {$entry['description']}',  {$active})";
 				}
-				$GLOBALS['phpgw']->db->query($sql, __LINE__, __FILE__);
+				\App\Database\Db::getInstance()->query($sql, __LINE__, __FILE__);
 			}
 		}
 
@@ -543,7 +543,7 @@
 				return;
 			}
 
-			$metadata = $GLOBALS['phpgw']->db->metadata('fm_vendor_temp');
+			$metadata = \App\Database\Db::getInstance()->metadata('fm_vendor_temp');
 //_debug_array($metadata);
 			if (!$metadata)
 			{
@@ -562,9 +562,9 @@
 				  CONSTRAINT fm_vendor_temp_pkey PRIMARY KEY (id)
 				);
 SQL;
-				$GLOBALS['phpgw']->db->query($sql_table, __LINE__, __FILE__);
+				\App\Database\Db::getInstance()->query($sql_table, __LINE__, __FILE__);
 			}
-			$GLOBALS['phpgw']->db->query('DELETE FROM fm_vendor_temp', __LINE__, __FILE__);
+			\App\Database\Db::getInstance()->query('DELETE FROM fm_vendor_temp', __LINE__, __FILE__);
 
 			//curl -s -u portico:BgPor790gfol http://tjenester.usrv.ubergenkom.no/api/agresso/leverandorer?leverandorNr=**
 			//fm_vendor
@@ -586,7 +586,7 @@ SQL;
 				echo $exc->getTraceAsString();
 			}
 
-			$GLOBALS['phpgw']->db->transaction_begin();
+			\App\Database\Db::getInstance()->transaction_begin();
 
 			$sql = 'INSERT INTO fm_vendor_temp (id, status, navn, adresse, postnummer, sted, organisasjonsnr, bankkontonr, aktiv)'
 				. ' VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)';
@@ -663,7 +663,7 @@ SQL;
 
 			if($valueset && !$error)
 			{
-				$GLOBALS['phpgw']->db->insert($sql, $valueset, __LINE__, __FILE__);
+				\App\Database\Db::getInstance()->insert($sql, $valueset, __LINE__, __FILE__);
 			}
 
 /*
@@ -684,17 +684,17 @@ SQL;
 				. " FROM fm_vendor RIGHT OUTER JOIN fm_vendor_temp ON (fm_vendor.id = fm_vendor_temp.id)"
 				. " WHERE fm_vendor.id IS NULL";
 
-			$GLOBALS['phpgw']->db->query($sql, __LINE__, __FILE__);
+			\App\Database\Db::getInstance()->query($sql, __LINE__, __FILE__);
 			$vendors = array();
-			while ($GLOBALS['phpgw']->db->next_record())
+			while (\App\Database\Db::getInstance()->next_record())
 			{
 				$vendors[] = array(
 					1 => array(
-						'value' => (int)$GLOBALS['phpgw']->db->f('id'),
+						'value' => (int)\App\Database\Db::getInstance()->f('id'),
 						'type' => PDO::PARAM_INT
 					),
 					2 => array(
-						'value' => $GLOBALS['phpgw']->db->f('navn'),
+						'value' => \App\Database\Db::getInstance()->f('navn'),
 						'type' => PDO::PARAM_STR
 					),
 					3 => array(
@@ -706,27 +706,27 @@ SQL;
 						'type' => PDO::PARAM_INT
 					),
 					5 => array(
-						'value' => (int)$GLOBALS['phpgw']->db->f('aktiv'),
+						'value' => (int)\App\Database\Db::getInstance()->f('aktiv'),
 						'type' => PDO::PARAM_INT
 					),
 					6 => array(
-						'value' => $GLOBALS['phpgw']->db->f('adresse'),
+						'value' => \App\Database\Db::getInstance()->f('adresse'),
 						'type' => PDO::PARAM_STR
 					),
 					7 => array(
-						'value' => $GLOBALS['phpgw']->db->f('postnummer'),
+						'value' => \App\Database\Db::getInstance()->f('postnummer'),
 						'type' => PDO::PARAM_STR
 					),
 					8 => array(
-						'value' => $GLOBALS['phpgw']->db->f('sted'),
+						'value' => \App\Database\Db::getInstance()->f('sted'),
 						'type' => PDO::PARAM_STR
 					),
 					9 => array(
-						'value' => $GLOBALS['phpgw']->db->f('organisasjonsnr'),
+						'value' => \App\Database\Db::getInstance()->f('organisasjonsnr'),
 						'type' => PDO::PARAM_STR
 					),
 					10 => array(
-						'value' => $GLOBALS['phpgw']->db->f('bankkontonr'),
+						'value' => \App\Database\Db::getInstance()->f('bankkontonr'),
 						'type' => PDO::PARAM_STR
 					)
 				);
@@ -735,12 +735,12 @@ SQL;
 				. ' VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 			if($vendors)
 			{
-				$GLOBALS['phpgw']->db->insert($sql, $vendors, __LINE__, __FILE__);
+				\App\Database\Db::getInstance()->insert($sql, $vendors, __LINE__, __FILE__);
 			}
 
-			$GLOBALS['phpgw']->db->query("UPDATE fm_vendor SET active = 0", __LINE__, __FILE__);
+			\App\Database\Db::getInstance()->query("UPDATE fm_vendor SET active = 0", __LINE__, __FILE__);
 
-			$GLOBALS['phpgw']->db->query("UPDATE fm_vendor SET"
+			\App\Database\Db::getInstance()->query("UPDATE fm_vendor SET"
 				. " active = 1,"
 				. " org_name = fm_vendor_temp.navn,"
 				. " adresse = fm_vendor_temp.adresse,"
@@ -749,7 +749,7 @@ SQL;
 				. " org_nr = fm_vendor_temp.organisasjonsnr"
 				. " FROM fm_vendor_temp WHERE fm_vendor.id = fm_vendor_temp.id", __LINE__, __FILE__);
 
-			$GLOBALS['phpgw']->db->transaction_commit();
+			\App\Database\Db::getInstance()->transaction_commit();
 		}
 
 		public function check_external_register($url)
@@ -797,7 +797,7 @@ SQL;
 			{
 				$values[] = array(
 					'id'	=> (int)$db->f('ANSVAR'),
-					'descr'	=> $GLOBALS['phpgw']->db->db_addslashes($db->f('BESKRIVELSE', true)),
+					'descr'	=> \App\Database\Db::getInstance()->db_addslashes($db->f('BESKRIVELSE', true)),
 					'active' => $db->f('STATUS') == 'C' ? 0 : 1,
 					'org_unit_id' => (int)$db->f('ORG_ENHET_ID')
 				);
@@ -805,8 +805,8 @@ SQL;
 
 			foreach ($values as $entry)
 			{
-				$GLOBALS['phpgw']->db->query("SELECT id FROM fm_ecodimb WHERE id = {$entry['id']}", __LINE__, __FILE__);
-				if($GLOBALS['phpgw']->db->next_record())
+				\App\Database\Db::getInstance()->query("SELECT id FROM fm_ecodimb WHERE id = {$entry['id']}", __LINE__, __FILE__);
+				if(\App\Database\Db::getInstance()->next_record())
 				{
 					$sql = "UPDATE fm_ecodimb SET descr = '{$entry['descr']}', active = {$entry['active']}, org_unit_id = {$entry['org_unit_id']}  WHERE id = {$entry['id']}";
 				}
@@ -815,7 +815,7 @@ SQL;
 					$sql = "INSERT INTO fm_ecodimb (id, descr, active, org_unit_id)"
 						. " VALUES ({$entry['id']}, '{$entry['descr']}',  {$entry['active']}, {$entry['org_unit_id']})";
 				}
-				$GLOBALS['phpgw']->db->query($sql, __LINE__, __FILE__);
+				\App\Database\Db::getInstance()->query($sql, __LINE__, __FILE__);
 			}
 		}
 

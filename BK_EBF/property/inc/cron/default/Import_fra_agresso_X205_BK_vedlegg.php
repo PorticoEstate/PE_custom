@@ -44,7 +44,7 @@
 			$this->sub_location = lang('invoice');
 			$this->function_msg = 'Importer tillegsvedlegg til faktura fra Agresso';
 
-			$this->config = CreateObject('admin.soconfig', $GLOBALS['phpgw']->locations->get_id('property', '.invoice'));
+			$this->config = CreateObject('admin.soconfig', (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.invoice'));
 		}
 
 		public function execute()

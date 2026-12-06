@@ -1,4 +1,5 @@
 <?php
+	$userSettings = \App\modules\phpgwapi\services\Settings::getInstance()->get('user');
 	$validator = CreateObject('phpgwapi.EmailAddressValidator');
 
 	if(isset($config_data['notify_email']) && $config_data['notify_email'])
@@ -47,7 +48,7 @@
 
 		if($validator->check_email_address($prefs['email']))
 		{
-			$account_name = $GLOBALS['phpgw']->accounts->id2name($user_id);
+			$account_name = (new \App\modules\phpgwapi\controllers\Accounts\Accounts())->id2name($user_id);
 			// avoid problems with the delimiter in the send class
 			if(strpos($account_name, ','))
 			{
@@ -59,10 +60,7 @@
 			$to_array[] = $from_email;
 		}
 
-		if(!is_object($GLOBALS['phpgw']->send))
-		{
-			$GLOBALS['phpgw']->send = CreateObject('phpgwapi.send');
-		}
+		$send = new \App\modules\phpgwapi\services\Send();
 
 		$_to = implode(';', $to_array);
 
@@ -112,7 +110,7 @@
 
 		$attachments = array();
 
-		require_once PHPGW_SERVER_ROOT . "/catch/inc/custom/{$GLOBALS['phpgw_info']['user']['domain']}/pdf_3_1.php";
+		require_once PHPGW_SERVER_ROOT . "/catch/inc/custom/{$userSettings['domain']}/pdf_3_1.php";
 
 		$pdf = new pdf_3_1();
 
@@ -131,7 +129,7 @@
 			$this->db->query("DELETE  FROM $target_table WHERE id = {$id}", __LINE__, __FILE__);
 		}
 
-		$report_fname = tempnam($GLOBALS['phpgw_info']['server']['temp_dir'], 'PDF_') . '.pdf';
+		$report_fname = tempnam(\App\modules\phpgwapi\services\Settings::getInstance()->get('server')['temp_dir'], 'PDF_') . '.pdf';
 		file_put_contents($report_fname, $report, LOCK_EX);
 
 		$attachments[] = array
@@ -147,7 +145,7 @@
 		}
 
 
-		if($_to && $GLOBALS['phpgw']->send->msg('email', $_to, $subject, stripslashes($body), '', $cc, $bcc, $from_email, $from_name, 'html', '', $attachments, true))
+		if($_to && $send->msg('email', $_to, $subject, stripslashes($body), '', $cc, $bcc, $from_email, $from_name, 'html', '', $attachments, true))
 		{
 			$this->receipt['message'][] = array('msg' => "email notification sent to: {$_to}");
 		}

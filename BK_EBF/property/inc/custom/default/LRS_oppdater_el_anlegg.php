@@ -44,10 +44,11 @@
 				{
 					//FIXME
 
-					$GLOBALS['phpgw']->send = CreateObject('phpgwapi.send');
+					$send = new \App\modules\phpgwapi\services\Send();
 
-					$coordinator_name = $GLOBALS['phpgw_info']['user']['fullname'];
-					$coordinator_email = "{$coordinator_name}<{$GLOBALS['phpgw_info']['user']['preferences']['property']['email']}>";
+					$userSettings = \App\modules\phpgwapi\services\Settings::getInstance()->get('user');
+					$coordinator_name = $userSettings['fullname'];
+					$coordinator_email = "{$coordinator_name}<{$userSettings['preferences']['property']['email']}>";
 					$bcc = '';
 					$cc = $coordinator_email;
 
@@ -57,14 +58,14 @@
 
 					$body = $this->get_xmldata($id, $current_value);
 
-					$rcpt = $GLOBALS['phpgw']->send->msg('email', $_to, $subject, $body, '', $cc, $bcc, $coordinator_email, $coordinator_name, 'text', '', false, true);
+					$rcpt = $send->msg('email', $_to, $subject, $body, '', $cc, $bcc, $coordinator_email, $coordinator_name, 'text', '', false, true);
 				}
 			}
 		}
 
 		protected function get_xmldata( $id = 0, $current_value )
 		{
-			$this->db = & $GLOBALS['phpgw']->db;
+			$this->db = \App\Database\Db::getInstance();
 
 			$id = (int)$id;
 			$sql = "SELECT * FROM fm_entity_1_11 WHERE id = {$id}";

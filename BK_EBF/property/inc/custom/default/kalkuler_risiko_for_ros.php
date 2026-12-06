@@ -4,7 +4,7 @@
 //_debug_array($action);
 	// this routine will only work with the exact configuration of Bergen Bolig og Byfornyelse - but can serve as an example
 
-	$db = & $GLOBALS['phpgw']->db;
+	$db = \App\Database\Db::getInstance();
 
 	if (isSet($values_attribute) AND is_array($values_attribute))
 	{
@@ -75,7 +75,7 @@
 
 		$db->transaction_begin();
 
-		$location_id = $GLOBALS['phpgw']->locations->get_id('property', '.entity.2.6');
+		$location_id = (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.entity.2.6');
 
 //		$sql = "UPDATE fm_entity_2_6 set $value_set WHERE id=" . (int)$receipt['id'];
 

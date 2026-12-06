@@ -60,9 +60,9 @@
 
 			public function __construct( $param )
 			{
-				$this->db = & $GLOBALS['phpgw']->db;
+				$this->db = \App\Database\Db::getInstance();
 				$this->soXport = CreateObject('property.soXport');
-				$this->config = CreateObject('admin.soconfig', $GLOBALS['phpgw']->locations->get_id('property', '.invoice'));
+				$this->config = CreateObject('admin.soconfig', (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.invoice'));
 				$this->order_id = $param['order_id'];
 				$this->voucher_type = $param['voucher_type'];
 			}
@@ -257,7 +257,7 @@
 					}
 					else
 					{
-						phpgwapi_cache::message_set("$filename feilet", 'error');
+						\App\modules\phpgwapi\services\Cache::message_set("$filename feilet", 'error');
 					}
 				}
 

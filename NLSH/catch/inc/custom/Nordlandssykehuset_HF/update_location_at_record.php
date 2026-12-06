@@ -1,7 +1,7 @@
 <?php
 		if(!isset($this->db) || !is_object($this->db))
 		{
-			$this->db		= & $GLOBALS['phpgw']->db;
+			$this->db		= \App\Database\Db::getInstance();
 			$this->like		= & $this->db->like;		
 		}
 
@@ -38,8 +38,8 @@
 
 			if($location_id  && $target_id)
 			{
-				$origin = $GLOBALS['phpgw']->locations->get_name($location_id);
-				$origin_table =  $GLOBALS['phpgw']->locations->get_attrib_table($origin['appname'], $origin['location']);
+				$origin = (new \App\modules\phpgwapi\controllers\Locations())->get_name($location_id);
+				$origin_table =  (new \App\modules\phpgwapi\controllers\Locations())->get_attrib_table($origin['appname'], $origin['location']);
 				$origin_arr = explode('_', $origin_table);
 				$p_entity_id = $origin_arr[2];
 				$p_cat_id = $origin_arr[3];

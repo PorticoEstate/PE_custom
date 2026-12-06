@@ -6,7 +6,8 @@
 		{
 			ob_start();
 		}
-		$date_format = $GLOBALS['phpgw_info']['user']['preferences']['common']['dateformat'];
+		$date_format = \App\modules\phpgwapi\services\Settings::getInstance()->get('user')['preferences']['common']['dateformat'];
+		$accounts_obj = new \App\modules\phpgwapi\controllers\Accounts\Accounts();
 		$valuta_prefix = isset($config->config_data['currency_prefix']) ? $config->config_data['currency_prefix'] : '';
 		$valuta_suffix = isset($config->config_data['currency_suffix']) ? $config->config_data['currency_suffix'] : '';
 		?>
@@ -151,7 +152,7 @@
 
 					</tr>
 					<tr>
-						<td>v/ Boligforvalter <?php echo $GLOBALS['phpgw']->accounts->get($contract->get_executive_officer_id())->__toString();?></td>
+						<td>v/ Boligforvalter <?php echo $accounts_obj->get($contract->get_executive_officer_id())->__toString();?></td>
 						<?php
 						$identifier = $contract_party->get_identifier();
 						if (strlen($identifier) == 11)
@@ -610,7 +611,7 @@
 						</tr>
 						<tr>
 							<td align="center">
-								<p class="sign"><?php echo $GLOBALS['phpgw']->accounts->get($contract->get_executive_officer_id())->__toString();?><br />
+								<p class="sign"><?php echo $accounts_obj->get($contract->get_executive_officer_id())->__toString();?><br />
 									Boligforvalter</p>
 							</td>
 							<td align="center">

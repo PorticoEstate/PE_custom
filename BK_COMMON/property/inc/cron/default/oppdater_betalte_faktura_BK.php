@@ -47,7 +47,7 @@
 			/**
 			 * Bruker konffigurasjon fra '.ticket' - fordi denne definerer oppslaget mot fullmaktsregisteret ved bestilling.
 			 */
-			$config					= CreateObject('admin.soconfig', $GLOBALS['phpgw']->locations->get_id('property', '.ticket'));
+			$config					= CreateObject('admin.soconfig', (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.ticket'));
 			$this->soap_url			= $config->config_data['external_register']['url'];
 			$this->soap_username	= $config->config_data['external_register']['username'];
 			$this->soap_password	= $config->config_data['external_register']['password'];
@@ -104,7 +104,7 @@
 
 		private function update_order()
 		{
-			$config = CreateObject('phpgwapi.config', 'property')->read();
+			$config = (new \App\modules\phpgwapi\services\Config('property'))->read();
 			$sql = "SELECT DISTINCT pmwrkord_code, external_voucher_id FROM fm_ecobilag";
 			$this->db->query($sql, __LINE__, __FILE__);
 			$vouchers = array();

@@ -50,8 +50,8 @@
 			$this->function_msg = 'Importer rapport fra Agresso for oppdatering av meldinger';
 
 			$this->sotts = CreateObject('property.sotts');
-			$this->config = CreateObject('admin.soconfig', $GLOBALS['phpgw']->locations->get_id('property', '.invoice'));
-			$this->send = CreateObject('phpgwapi.send');
+			$this->config = CreateObject('admin.soconfig', (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.invoice'));
+			$this->send = new \App\modules\phpgwapi\services\Send();
 			$this->historylog = CreateObject('property.historylog', 'tts');
 		}
 
@@ -376,7 +376,7 @@
 
 		private function send_notification( $assignedto = 0, $id = 0 )
 		{
-			if (!isset($GLOBALS['phpgw_info']['server']['smtp_server']) || !$GLOBALS['phpgw_info']['server']['smtp_server'])
+			if (!isset(\App\modules\phpgwapi\services\Settings::getInstance()->get('server')['smtp_server']) || !\App\modules\phpgwapi\services\Settings::getInstance()->get('server')['smtp_server'])
 			{
 				return;
 			}
@@ -387,7 +387,7 @@
 			$prefs = $bocommon->create_preferences('property', $assignedto);
 			if (isset($prefs['email']) && $prefs['email'])
 			{
-				$body = '<a href ="' . $GLOBALS['phpgw']->link('/index.php', array('menuaction' => 'property.uitts.view',
+				$body = '<a href ="' . phpgw::link('/index.php', array('menuaction' => 'property.uitts.view',
 						'id' => $id), false, true) . '">' . lang('Ticket') . ' #' . $id . '</a>' . "\n";
 				try
 				{
@@ -402,7 +402,7 @@
 
 		private function send_error_messages_as_email()
 		{
-			if (!isset($GLOBALS['phpgw_info']['server']['smtp_server']) || !$GLOBALS['phpgw_info']['server']['smtp_server'])
+			if (!isset(\App\modules\phpgwapi\services\Settings::getInstance()->get('server')['smtp_server']) || !\App\modules\phpgwapi\services\Settings::getInstance()->get('server')['smtp_server'])
 			{
 				return;
 			}

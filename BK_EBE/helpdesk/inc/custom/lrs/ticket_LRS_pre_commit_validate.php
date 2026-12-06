@@ -19,7 +19,7 @@
 		function __construct()
 		{
 			parent::__construct();
-			$this->db = & $GLOBALS['phpgw']->db;
+			$this->db = \App\Database\Db::getInstance();
 			$this->join = & $this->db->join;
 			$this->left_join = & $this->db->left_join;
 			$this->like = & $this->db->like;
@@ -62,7 +62,7 @@
 			if($parent_id == 255)//LRS-Lønn
 			{
 				$data['group_id'] = 3159;
-//				$location_id = $GLOBALS['phpgw']->locations->get_id('property', ".entity.6.1");
+//				$location_id = (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', ".entity.6.1");
 			}
 			else if($parent_id == 256)//LRS-refusjon
 			{
@@ -74,7 +74,7 @@
 			}
 			else
 			{
-				$location_id = $GLOBALS['phpgw']->locations->get_id('property', ".entity.6.2");
+				$location_id = (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', ".entity.6.2");
 			}
 
 			if(empty($data['group_id']) && $location_id)
@@ -87,19 +87,23 @@
 				$this->db->next_record();
 				$alias = strtolower($this->db->f('alias'));
 
-				if(!$data['assignedto'] = $GLOBALS['phpgw']->accounts->name2id($alias))
+				if(!$data['assignedto'] = (new \App\modules\phpgwapi\controllers\Accounts\Accounts())->name2id($alias))
 				{
-					$data['assignedto'] = isset($GLOBALS['phpgw_info']['user']['preferences']['helpdesk']['assigntodefault']) ? $GLOBALS['phpgw_info']['user']['preferences']['helpdesk']['assigntodefault'] : '';
+					$data['assignedto'] = isset(\App\modules\phpgwapi\services\Settings::getInstance()->get('user')['preferences']['helpdesk']['assigntodefault']) ? \App\modules\phpgwapi\services\Settings::getInstance()->get('user')['preferences']['helpdesk']['assigntodefault'] : '';
 				}
 
-				$current_prefs_user = $this->bocommon->create_preferences('helpdesk',$GLOBALS['phpgw_info']['user']['account_id']);
+				$current_prefs_user = $this->bocommon->create_preferences('helpdesk',\App\modules\phpgwapi\services\Settings::getInstance()->get('user')['account_id']);
 				if(empty($current_prefs_user['email']))
 				{
-					$GLOBALS['phpgw']->preferences->add('helpdesk', 'email', "{$GLOBALS['phpgw_info']['user']['account_lid']}@bergen.kommune.no");
-					$GLOBALS['phpgw']->preferences->save_repository();
+					\App\modules\phpgwapi\services\Preferences::getInstance()->add(
+						'helpdesk',
+						'email',
+						\App\modules\phpgwapi\services\Settings::getInstance()->get('user')['account_lid'] . '@bergen.kommune.no'
+					);
+					\App\modules\phpgwapi\services\Preferences::getInstance()->save_repository();
 				}
 
-				$assigned_prefs = createObject('phpgwapi.preferences', (int)$data['assignedto']);
+				$assigned_prefs = new \App\modules\phpgwapi\services\Preferences((int)$data['assignedto']);
 				$assigned_prefs_data = $assigned_prefs->read();
 				if(empty($assigned_prefs_data['helpdesk']['email']))
 				{

@@ -1,5 +1,5 @@
 <?php
-	$db = & $GLOBALS['phpgw']->db;
+	$db = \App\Database\Db::getInstance();
 //_debug_array($data);
 //_debug_array($id);
 	$_closed = false;
@@ -44,10 +44,7 @@
 			}
 		}
 
-		if (!is_object($GLOBALS['phpgw']->send))
-		{
-			$GLOBALS['phpgw']->send = CreateObject('phpgwapi.send');
-		}
+		$send = new \App\modules\phpgwapi\services\Send();
 
 		$validator = CreateObject('phpgwapi.EmailAddressValidator');
 		$socommon = CreateObject('property.socommon');
@@ -55,7 +52,7 @@
 		foreach ($projects as $project_info)
 		{
 			$prefs = $socommon->create_preferences('property', $project_info['coordinator']);
-			$account_name = $GLOBALS['phpgw']->accounts->get($project_info['coordinator'])->__toString();
+			$account_name = (new \App\modules\phpgwapi\controllers\Accounts\Accounts())->get($project_info['coordinator'])->__toString();
 			if ($validator->check_email_address($prefs['email']))
 			{
 				// Email address is technically valid
@@ -67,7 +64,7 @@
 				}
 
 				$_to = "{$account_name}<{$prefs['email']}>";
-				$from_name = $GLOBALS['phpgw_info']['user']['fullname'];
+				$from_name = \App\modules\phpgwapi\services\Settings::getInstance()->get('user')['fullname'];
 
 				if (strpos($from_name, ','))
 				{
@@ -75,7 +72,8 @@
 					$from_name = ltrim($_from_name[1]) . ' ' . $_from_name[0];
 				}
 
-				$from_email = "{$from_name}<{$GLOBALS['phpgw_info']['user']['preferences']['property']['email']}>";
+				$userSettings = \App\modules\phpgwapi\services\Settings::getInstance()->get('user');
+				$from_email = "{$from_name}<{$userSettings['preferences']['property']['email']}>";
 				$cc = '';
 				$bcc = '';
 				$subject = "Status er endret for melding tilknyttet prosjekt {$project_info['id']}";
@@ -85,7 +83,7 @@
 
 				try
 				{
-					$rcpt = $GLOBALS['phpgw']->send->msg('email', $_to, $subject, stripslashes($body), '', $cc, $bcc, $from_email, $from_name, 'html', '');
+					$rcpt = $send->msg('email', $_to, $subject, stripslashes($body), '', $cc, $bcc, $from_email, $from_name, 'html', '');
 				}
 				catch (phpmailerException $e)
 				{

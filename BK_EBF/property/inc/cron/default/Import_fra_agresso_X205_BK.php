@@ -65,7 +65,7 @@
 
 			$this->dateformat = $this->db->date_format();
 			$this->datetimeformat = $this->db->datetime_format();
-			$this->config = CreateObject('admin.soconfig', $GLOBALS['phpgw']->locations->get_id('property', '.invoice'));
+			$this->config = CreateObject('admin.soconfig', (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.invoice'));
 		}
 
 		public function execute()
@@ -130,7 +130,7 @@
 						else
 						{
 							$this->db->transaction_commit();
-							phpgwapi_cache::system_clear('property', "budget_order_{$this->order_id}");
+							\App\modules\phpgwapi\services\Cache::system_clear('property', "budget_order_{$this->order_id}");
 						}
 					}
 					else
@@ -540,7 +540,7 @@
 					}
 				}
 
-				$GLOBALS['phpgw']->db->Exception_On_Error = true;
+				\App\Database\Db::getInstance()->Exception_On_Error = true;
 
 				try
 				{
@@ -572,7 +572,8 @@
 				{
 					if ($e)
 					{
-						$GLOBALS['phpgw']->log->error(array(
+						$log = new \App\modules\phpgwapi\services\Log();
+						$log->error(array(
 							'text' => 'import_fra_agresso_X205::import() : error when trying to execute import_end_file(): %1',
 							'p1' => $e->getMessage(),
 							'p2' => '',
@@ -584,7 +585,7 @@
 					return false;
 				}
 
-				$GLOBALS['phpgw']->db->Exception_On_Error = false;
+				\App\Database\Db::getInstance()->Exception_On_Error = false;
 				return $bilagsnr;
 			}
 		}
@@ -671,18 +672,19 @@
 			$order_info['service_id'] = $this->db->f('service_id');
 			$order_info['tax_code'] = $this->db->f('tax_code');
 
+			$accounts_obj = new \App\modules\phpgwapi\controllers\Accounts\Accounts();
 			$janitor_user_id = $this->db->f('user_id');
-			$order_info['janitor'] = $GLOBALS['phpgw']->accounts->get($janitor_user_id)->lid;
+			$order_info['janitor'] = $accounts_obj->get($janitor_user_id)->lid;
 			$supervisor_user_id = $this->invoice->get_default_dimb_role_user(2, $order_info['dimb']);
 			if ($supervisor_user_id)
 			{
-				$order_info['supervisor'] = $GLOBALS['phpgw']->accounts->get($supervisor_user_id)->lid;
+				$order_info['supervisor'] = $accounts_obj->get($supervisor_user_id)->lid;
 			}
 
 			$budget_responsible_user_id = $this->invoice->get_default_dimb_role_user(3, $order_info['dimb']);
 			if ($budget_responsible_user_id)
 			{
-				$order_info['budget_responsible'] = $GLOBALS['phpgw']->accounts->get($budget_responsible_user_id)->lid;
+				$order_info['budget_responsible'] = $accounts_obj->get($budget_responsible_user_id)->lid;
 			}
 
 			if (!$order_info['budget_responsible'])

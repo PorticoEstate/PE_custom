@@ -102,17 +102,16 @@
 			unset($contacts);
 
 
-			if (phpgw::get_var('on_behalf_of_assigned', 'bool') && isset($_ticket['assignedto_name']))
+			if (\App\helpers\Sanitizer::get_var('on_behalf_of_assigned', 'bool') && isset($_ticket['assignedto_name']))
 			{
 				$user_name = $_ticket['assignedto_name'];
-				$GLOBALS['phpgw']->preferences->set_account_id($_ticket['assignedto'], true);
-				$GLOBALS['phpgw_info']['user']['preferences'] = $GLOBALS['phpgw']->preferences->data;
-				$account_lid = $GLOBALS['phpgw']->accounts->id2lid($_ticket['assignedto']);
+				\App\modules\phpgwapi\services\Preferences::getInstance()->setAccountId($_ticket['assignedto']);
+				$account_lid = (new \App\modules\phpgwapi\controllers\Accounts\Accounts())->id2lid($_ticket['assignedto']);
 			}
 			else
 			{
-				$user_name = $GLOBALS['phpgw_info']['user']['fullname'];
-				$account_lid = $GLOBALS['phpgw_info']['user']['account_lid'];
+				$user_name = \App\modules\phpgwapi\services\Settings::getInstance()->get('user')['fullname'];
+				$account_lid = \App\modules\phpgwapi\services\Settings::getInstance()->get('user')['account_lid'];
 			}
 			//	$ressursnr = $GLOBALS['phpgw_info']['user']['preferences']['property']['ressursnr'];
 
@@ -232,7 +231,7 @@
 
 			if ($export_ok)
 			{
-				phpgwapi_cache::message_set("Ordre #{$_ticket['order_id']} er overført");
+				\App\modules\phpgwapi\services\Cache::message_set("Ordre #{$_ticket['order_id']} er overført");
 				$this->log_transfer( $id );
 			}
 		}
@@ -242,13 +241,13 @@
 			$historylog = CreateObject('property.historylog', 'tts');
 			$historylog->add('RM', $id, "Ordre overført til agresso");
 			$now = time();
-			$GLOBALS['phpgw']->db->query("UPDATE fm_tts_tickets SET order_sent = {$now} WHERE id = {$id}");
+			\App\Database\Db::getInstance()->query("UPDATE fm_tts_tickets SET order_sent = {$now} WHERE id = {$id}");
 		}
 
 		private function get_unspsc_code_descr( $unspsc_code )
 		{
-			$GLOBALS['phpgw']->db->query("SELECT name FROM fm_unspsc_code WHERE id = '{$unspsc_code}'");
-			$GLOBALS['phpgw']->db->next_record();
-			return $GLOBALS['phpgw']->db->f('name');
+			\App\Database\Db::getInstance()->query("SELECT name FROM fm_unspsc_code WHERE id = '{$unspsc_code}'");
+			\App\Database\Db::getInstance()->next_record();
+			return \App\Database\Db::getInstance()->f('name');
 		}
 	}

@@ -163,7 +163,7 @@
 				}
 				$historylog->add('RM', $id, "Varemottak: {$received_amount} overført til agresso");
 				$now = time();
-				$GLOBALS['phpgw']->db->query("UPDATE {$table} SET order_received = {$now}, order_received_amount = order_received_amount + {$received_amount} WHERE id = {$id}");
+				\App\Database\Db::getInstance()->query("UPDATE {$table} SET order_received = {$now}, order_received_amount = order_received_amount + {$received_amount} WHERE id = {$id}");
 			}
 		}
 	}

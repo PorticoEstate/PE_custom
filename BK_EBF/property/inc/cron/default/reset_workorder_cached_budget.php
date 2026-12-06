@@ -61,7 +61,7 @@
 
 			foreach ($orders as $order_id)
 			{
-				phpgwapi_cache::system_clear('property', "budget_order_{$order_id}");
+				\App\modules\phpgwapi\services\Cache::system_clear('property', "budget_order_{$order_id}");
 				execMethod('property.soworkorder.get_budget', $order_id);
 			}
 

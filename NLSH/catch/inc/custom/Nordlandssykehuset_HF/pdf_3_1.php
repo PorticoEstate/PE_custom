@@ -57,14 +57,14 @@
 			}
 
 			$sql = "SELECT * FROM fm_catch_3_1 WHERE id ='{$id}'";
-			$GLOBALS['phpgw']->db->query($sql,__LINE__,__FILE__);
-			$GLOBALS['phpgw']->db->next_record();
-			$values = $GLOBALS['phpgw']->db->Record;
+			\App\Database\Db::getInstance()->query($sql,__LINE__,__FILE__);
+			\App\Database\Db::getInstance()->next_record();
+			$values = \App\Database\Db::getInstance()->Record;
 
 //_debug_array($values);
 //die();
 
-			$config				= CreateObject('phpgwapi.config','property');
+			$config				= new \App\modules\phpgwapi\services\Config('property');
 
 			$config->read();
 

@@ -14,15 +14,12 @@
 	 * Description
 	 * @package property
 	 */
-	$GLOBALS['phpgw_info']['flags'] = array
-		(
-		'currentapp' => 'property'
-	);
+	\App\modules\phpgwapi\services\Settings::getInstance()->set('flags', ['currentapp' => 'property']);
 
 	include_once('../header.inc.php');
 
 
-	if (isset($GLOBALS['phpgw_info']['user']['apps']['admin']))
+	if (isset(\App\modules\phpgwapi\services\Settings::getInstance()->get('user')['apps']['admin']))
 	{
 		$organize = new organize_energy_pdf_bbb();
 		$organize->pre_run();
@@ -50,7 +47,7 @@
 			$this->vfs = CreateObject('phpgwapi.vfs');
 			$this->rootdir = $this->vfs->basedir;
 			$this->fakebase = $this->vfs->fakebase = '/property';
-			$this->db = & $GLOBALS['phpgw']->db;
+			$this->db = \App\Database\Db::getInstance();
 		}
 
 		function pre_run()
@@ -97,15 +94,15 @@
 
 			$lang_yes = lang('yes');
 
-			$GLOBALS['phpgw']->xslttpl->add_file(array('confirm_custom'));
+			\phpgwapi_xslttemplates::getInstance()->add_file(array('confirm_custom'));
 
 			$msgbox_data = $this->bocommon->msgbox_data($this->receipt);
 
 			$data = array
 				(
-				'msgbox_data' => $GLOBALS['phpgw']->common->msgbox($msgbox_data),
-				'done_action' => $GLOBALS['phpgw']->link('/admin/index.php'),
-				'run_action' => $GLOBALS['phpgw']->link('/index.php', $link_data),
+				'msgbox_data' => (new \phpgwapi_common())->msgbox($msgbox_data),
+				'done_action' => phpgw::link('/admin/index.php'),
+				'run_action' => phpgw::link('/index.php', $link_data),
 				'message' => $this->receipt['message'],
 				'lang_confirm_msg' => $lang_confirm_msg,
 				'lang_yes' => $lang_yes,
@@ -118,9 +115,12 @@
 
 			$appname = 'Organisere pdf';
 			$function_msg = 'Organisere pdf i register og på disk';
-			$GLOBALS['phpgw_info']['flags']['app_header'] = lang('property') . ' - ' . $appname . ': ' . $function_msg;
-			$GLOBALS['phpgw']->xslttpl->set_var('phpgw', array('confirm' => $data));
-			$GLOBALS['phpgw']->xslttpl->pp();
+			\App\modules\phpgwapi\services\Settings::getInstance()->update(
+				'flags',
+				['app_header' => lang('property') . ' - ' . $appname . ': ' . $function_msg]
+			);
+			\phpgwapi_xslttemplates::getInstance()->set_var('phpgw', array('confirm' => $data));
+			\phpgwapi_xslttemplates::getInstance()->pp();
 		}
 
 		function execute( $dry_run = '', $cron = '' )

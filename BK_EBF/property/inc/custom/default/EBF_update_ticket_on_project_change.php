@@ -15,7 +15,7 @@
 			}
 			$this->historylog = CreateObject('property.historylog', 'tts');
 			$this->botts = CreateObject('property.botts');
-			$this->db = & $GLOBALS['phpgw']->db;
+			$this->db = \App\Database\Db::getInstance();
 			$this->like = & $this->db->like;
 			$this->join = & $this->db->join;
 			$this->left_join = & $this->db->left_join;
@@ -117,7 +117,7 @@
 				$this->historylog->add('F', $id, $finnish_date, $old_value);
 				$this->historylog->add('C', $id, $note);
 				$this->botts->mail_ticket($id, $fields_updated, $receipt = array(), $project['location_code'], false, true);
-				phpgwapi_cache::message_set(lang('finnish date changed'), 'message');
+				\App\modules\phpgwapi\services\Cache::message_set(lang('finnish date changed'), 'message');
 			}
 		}
 	}

@@ -44,7 +44,7 @@
 			$this->function_msg = 'Manuell oppdatering av status';
 
 			$this->bocommon = CreateObject('property.bocommon');
-			$this->db = clone($GLOBALS['phpgw']->db);
+			$this->db = clone(\App\Database\Db::getInstance());
 			$this->date = 1220245200;// unix timestamp 1. Sept 2008
 
 			die('er denne konfigurert?');
@@ -78,7 +78,7 @@
 				);
 			}
 
-			$GLOBALS['phpgw']->db->transaction_begin();
+			\App\Database\Db::getInstance()->transaction_begin();
 
 			$historylog = CreateObject('property.historylog', 'workorder');
 			foreach ($workorders as $workorder)
@@ -94,7 +94,7 @@
 				$historylog->add('S', $project['id'], 'closed');
 			}
 
-			if ($GLOBALS['phpgw']->db->transaction_commit())
+			if (\App\Database\Db::getInstance()->transaction_commit())
 			{
 				$this->db->transaction_begin();
 

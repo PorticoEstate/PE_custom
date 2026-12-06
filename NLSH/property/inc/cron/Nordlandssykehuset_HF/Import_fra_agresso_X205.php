@@ -64,13 +64,14 @@
 
 			$this->dateformat = $this->db->date_format();
 			$this->datetimeformat = $this->db->datetime_format();
-			$this->config = CreateObject('admin.soconfig', $GLOBALS['phpgw']->locations->get_id('property', '.invoice'));
-			$this->send = CreateObject('phpgwapi.send');
+			$this->config = CreateObject('admin.soconfig', (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.invoice'));
+			$this->send = new \App\modules\phpgwapi\services\Send();
 
-			include (PHPGW_SERVER_ROOT . "/property/inc/export/{$GLOBALS['phpgw_info']['user']['domain']}/Agresso_X114");
+			$userSettings = \App\modules\phpgwapi\services\Settings::getInstance()->get('user');
+			include (PHPGW_SERVER_ROOT . "/property/inc/export/{$userSettings['domain']}/Agresso_X114");
 			$this->export = new export_conv;
 
-			$now = time() + (int)$GLOBALS['phpgw_info']['user']['preferences']['common']['tz_offset'] * 3600;
+			$now = time() + (int)$userSettings['preferences']['common']['tz_offset'] * 3600;
 
 			$now_hour = date('G', $now);
 			$now_day = date('N', $now);
@@ -217,7 +218,7 @@
 
 		protected function remind()
 		{
-			if (!isset($GLOBALS['phpgw_info']['server']['smtp_server']) || !$GLOBALS['phpgw_info']['server']['smtp_server'])
+			if (!isset(\App\modules\phpgwapi\services\Settings::getInstance()->get('server')['smtp_server']) || !\App\modules\phpgwapi\services\Settings::getInstance()->get('server')['smtp_server'])
 			{
 				return;
 			}
@@ -228,7 +229,7 @@
 			}
 
 			// max. one mail each day
-			if ((int)$GLOBALS['phpgw_info']['server']['invoice_mail_reminder_time'] < (time() - (3600 * 24)))
+			if ((int)\App\modules\phpgwapi\services\Settings::getInstance()->get('server')['invoice_mail_reminder_time'] < (time() - (3600 * 24)))
 			{
 				$toarray = array();
 				$sql = 'SELECT DISTINCT oppsynsmannid as responsible FROM fm_ecobilag WHERE oppsynsigndato IS NULL AND oppsynsmannid IS NOT NULL AND saksigndato IS NULL';
@@ -258,10 +259,10 @@
 
 				foreach ($toarray as $lid => $dummy)
 				{
-					$prefs = $this->bocommon->create_preferences('property', $GLOBALS['phpgw']->accounts->name2id($lid));
+					$prefs = $this->bocommon->create_preferences('property', (new \App\modules\phpgwapi\controllers\Accounts\Accounts())->name2id($lid));
 					if (isset($prefs['email']) && $prefs['email'])
 					{
-						$body = '<a href ="' . $GLOBALS['phpgw']->link('/index.php', array('menuaction' => 'property.uiinvoice2.index',
+						$body = '<a href ="' . phpgw::link('/index.php', array('menuaction' => 'property.uiinvoice2.index',
 								'voucher_id' => $bilagsnr, 'user_lid' => $lid), false, true) . '">Link til fakturabehandling</a>';
 						try
 						{
@@ -274,7 +275,7 @@
 					}
 				}
 				// save time of mail, to not send to many mails
-				$config = createObject('phpgwapi.config', 'phpgwapi');
+				$config = new \App\modules\phpgwapi\services\Config('phpgwapi');
 				$config->read_repository();
 				$config->value('invoice_mail_reminder_time', time());
 				$config->save_repository();
@@ -579,7 +580,7 @@
 					{
 						$from = "Ikke svar<IkkeSvar@nlsh.no>";
 						$body = "Ikke gyldig leverandør, id: {$_data['SUPPLIER.CODE']}</br>";
-						$body .= '<a href ="' . $GLOBALS['phpgw']->link('/index.php', array('menuaction' => 'property.uigeneric.edit',
+						$body .= '<a href ="' . phpgw::link('/index.php', array('menuaction' => 'property.uigeneric.edit',
 								'appname' => 'property', 'type' => 'vendor'), false, true) . '">Link til å legge inn ny leverandør</a>';
 
 						try
@@ -671,10 +672,10 @@
 
 					$to = implode(';', $order_info['toarray']);
 
-					if (isset($GLOBALS['phpgw_info']['server']['smtp_server']) && $GLOBALS['phpgw_info']['server']['smtp_server'])
+					if (isset(\App\modules\phpgwapi\services\Settings::getInstance()->get('server')['smtp_server']) && \App\modules\phpgwapi\services\Settings::getInstance()->get('server')['smtp_server'])
 					{
 						$subject = 'Ny faktura venter på behandling';
-						$body = '<a href ="' . $GLOBALS['phpgw']->link('/index.php', array('menuaction' => 'property.uiinvoice2.index',
+						$body = '<a href ="' . phpgw::link('/index.php', array('menuaction' => 'property.uiinvoice2.index',
 								'voucher_id' => $bilagsnr, 'query' => $bilagsnr, 'user_lid' => 'all'), false, true) . '">Link til fakturabehandling</a>';
 
 						try
@@ -692,7 +693,7 @@
 					}
 				}
 
-				$GLOBALS['phpgw']->db->Exception_On_Error = true;
+				\App\Database\Db::getInstance()->Exception_On_Error = true;
 
 				try
 				{
@@ -702,7 +703,8 @@
 				{
 					if ($e)
 					{
-						$GLOBALS['phpgw']->log->error(array(
+						$log = new \App\modules\phpgwapi\services\Log();
+						$log->error(array(
 							'text' => 'import_fra_agresso_X205::import() : error when trying to execute import_end_file(): %1',
 							'p1' => $e->getMessage(),
 							'p2' => '',
@@ -714,7 +716,7 @@
 					return false;
 				}
 
-				$GLOBALS['phpgw']->db->Exception_On_Error = false;
+				\App\Database\Db::getInstance()->Exception_On_Error = false;
 				return $bilagsnr;
 			}
 		}
@@ -744,18 +746,19 @@
 			$order_info['dime'] = $this->db->f('category');
 			$order_info['title'] = $this->db->f('title', true);
 
+			$accounts_obj = new \App\modules\phpgwapi\controllers\Accounts\Accounts();
 			$janitor_user_id = $this->db->f('user_id');
-			$order_info['janitor'] = $GLOBALS['phpgw']->accounts->get($janitor_user_id)->lid;
+			$order_info['janitor'] = $accounts_obj->get($janitor_user_id)->lid;
 			$supervisor_user_id = $this->invoice->get_default_dimb_role_user(2, $order_info['dimb']);
 			if ($supervisor_user_id)
 			{
-				$order_info['supervisor'] = $GLOBALS['phpgw']->accounts->get($supervisor_user_id)->lid;
+				$order_info['supervisor'] = $accounts_obj->get($supervisor_user_id)->lid;
 			}
 
 			$budget_responsible_user_id = $this->invoice->get_default_dimb_role_user(3, $order_info['dimb']);
 			if ($budget_responsible_user_id)
 			{
-				$order_info['budget_responsible'] = $GLOBALS['phpgw']->accounts->get($budget_responsible_user_id)->lid;
+				$order_info['budget_responsible'] = $accounts_obj->get($budget_responsible_user_id)->lid;
 			}
 
 			if (!$order_info['budget_responsible'])

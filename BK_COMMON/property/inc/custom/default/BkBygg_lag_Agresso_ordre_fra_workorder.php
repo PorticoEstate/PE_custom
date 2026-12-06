@@ -41,7 +41,7 @@
 			{
 				$this->cats = CreateObject('phpgwapi.categories', -1, 'property', '.project');
 				$this->cats->supress_info = true;
-				$config = CreateObject('admin.soconfig', $GLOBALS['phpgw']->locations->get_id('property', '.invoice'));
+				$config = CreateObject('admin.soconfig', (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.invoice'));
 				$this->debug = empty($config->config_data['export']['activate_transfer']) ? true : false;
 			}
 
@@ -51,12 +51,12 @@
 
 				if (!$this->debug && $workorder['order_sent'])
 				{
-					$transfer_time = $GLOBALS['phpgw']->common->show_date($workorder['order_sent']);
-					phpgwapi_cache::message_set("Info: Ordre #{$workorder['id']} er allerede overført til Agresso {$transfer_time}");
+					$transfer_time = (new \phpgwapi_common())->show_date($workorder['order_sent']);
+					\App\modules\phpgwapi\services\Cache::message_set("Info: Ordre #{$workorder['id']} er allerede overført til Agresso {$transfer_time}");
 					return 2;
 				}
 
-				$config = CreateObject('phpgwapi.config', 'property');
+				$config = new \App\modules\phpgwapi\services\Config('property');
 				$config->read();
 				$approval_level = !empty($config->config_data['approval_level']) ? $config->config_data['approval_level'] : 'order';
 
@@ -111,10 +111,11 @@
 				}
 				unset($contacts);
 
-				$GLOBALS['phpgw']->preferences->set_account_id($workorder['user_id'], true);
+				\App\modules\phpgwapi\services\Preferences::getInstance()->setAccountId($workorder['user_id']);
 
-				$user_name = $GLOBALS['phpgw']->accounts->get($workorder['user_id'])->__toString();
-				$account_lid = $GLOBALS['phpgw']->accounts->id2lid($workorder['user_id']);
+				$accounts_obj = new \App\modules\phpgwapi\controllers\Accounts\Accounts();
+				$user_name = $accounts_obj->get($workorder['user_id'])->__toString();
+				$account_lid = $accounts_obj->id2lid($workorder['user_id']);
 
 
 				if ($workorder['ecodimb'])
@@ -232,7 +233,7 @@
 
 				$tjeneste = $workorder['service_id'] ? (int)$workorder['service_id'] : (int)$tjeneste;
 
-				$GLOBALS['phpgw']->db->query("UPDATE fm_workorder SET service_id = {$tjeneste} WHERE id = {$workorder['id']}");
+				\App\Database\Db::getInstance()->query("UPDATE fm_workorder SET service_id = {$tjeneste} WHERE id = {$workorder['id']}");
 
 	//			_debug_array($location_info);die();
 
@@ -322,7 +323,7 @@
 
 				if ($export_ok)
 				{
-					phpgwapi_cache::message_set("Ordre #{$workorder['id']} er overført");
+					\App\modules\phpgwapi\services\Cache::message_set("Ordre #{$workorder['id']} er overført");
 					$this->log_transfer( $workorder['id'] );
 				}
 			}
@@ -332,7 +333,7 @@
 				$historylog = CreateObject('property.historylog', 'workorder');
 				$historylog->add('RM', $id, "Ordre overført til agresso");
 				$now = time();
-				$GLOBALS['phpgw']->db->query("UPDATE fm_workorder SET order_sent = {$now} WHERE id = {$id}");
+				\App\Database\Db::getInstance()->query("UPDATE fm_workorder SET order_sent = {$now} WHERE id = {$id}");
 			}
 		}
 	}
@@ -346,6 +347,6 @@
 		}
 		catch (Exception $exc)
 		{
-			phpgwapi_cache::message_set($exc->getMessage(), 'error');
+			\App\modules\phpgwapi\services\Cache::message_set($exc->getMessage(), 'error');
 		}
 	}

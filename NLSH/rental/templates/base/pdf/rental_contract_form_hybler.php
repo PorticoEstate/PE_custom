@@ -8,7 +8,7 @@ if (isset($_POST['preview']))
 {
 ob_start();
 }
-$date_format = $GLOBALS['phpgw_info']['user']['preferences']['common']['dateformat'];
+$date_format = \App\modules\phpgwapi\services\Settings::getInstance()->get('user')['preferences']['common']['dateformat'];
 $valuta_prefix = isset($config->config_data['currency_prefix']) ? $config->config_data['currency_prefix'] : '';
 $valuta_suffix = isset($config->config_data['currency_suffix']) ? $config->config_data['currency_suffix'] : '';
 ?>

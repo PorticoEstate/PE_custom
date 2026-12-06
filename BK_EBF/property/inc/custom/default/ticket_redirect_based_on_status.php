@@ -15,8 +15,8 @@
 		function __construct()
 		{
 			parent::__construct();
-			$this->db = & $GLOBALS['phpgw']->db;
-			$custom_config = CreateObject('admin.soconfig', $GLOBALS['phpgw']->locations->get_id('property', '.ticket'));
+			$this->db = \App\Database\Db::getInstance();
+			$custom_config = CreateObject('admin.soconfig', (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.ticket'));
 			$this->config = $custom_config->config_data;
 			$this->status_text = parent::get_status_text();
 			if ($this->acl_location != '.ticket')
@@ -55,8 +55,8 @@
 				'descr' => 'commaseparated list of target of redirect'
 				)
 			);
-			$GLOBALS['phpgw']->redirect_link('/index.php', array('menuaction' => 'admin.uiconfig2.list_attrib',
-				'section_id' => $receipt_section['section_id'], 'location_id' => $GLOBALS['phpgw']->locations->get_id('property', '.ticket')));
+			phpgw::redirect_link('/index.php', array('menuaction' => 'admin.uiconfig2.list_attrib',
+				'section_id' => $receipt_section['section_id'], 'location_id' => (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.ticket')));
 		}
 
 		function check_status( $data )
@@ -81,7 +81,7 @@
 						'origin_id' => $data['id']
 					);
 
-					$GLOBALS['phpgw']->redirect_link('/index.php', $link_data);
+					phpgw::redirect_link('/index.php', $link_data);
 				}
 			}
 		}

@@ -187,8 +187,8 @@
 						}
 
 						$bofiles->set_account_id($user_id);
-						$GLOBALS['phpgw_info']['user']['account_id'] = $user_id; // needed for the vfs::mkdir()
-						$GLOBALS['phpgw_info']['flags']['currentapp'] = 'property';
+						\App\modules\phpgwapi\services\Settings::getInstance()->update('user', ['account_id' => $user_id]); // needed for the vfs::mkdir()
+						\App\modules\phpgwapi\services\Settings::getInstance()->update('flags', ['currentapp' => 'property']);
 
 						$insert_values = $this->db->validate_insert($insert_values);
 						$this->db->query("INSERT INTO $target_table (id, num, user_id, " . implode(',', $cols) . ')'
@@ -259,7 +259,8 @@
 									continue;
 								}
 
-								$file = PHPGW_SERVER_ROOT . "/catch/inc/custom/{$GLOBALS['phpgw_info']['user']['domain']}/{$entry['file_name']}";
+								$userSettings = \App\modules\phpgwapi\services\Settings::getInstance()->get('user');
+								$file = PHPGW_SERVER_ROOT . "/catch/inc/custom/{$userSettings['domain']}/{$entry['file_name']}";
 								if ($entry['active'] && is_file($file))
 								{
 									require $file;

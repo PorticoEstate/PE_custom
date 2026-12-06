@@ -15,7 +15,7 @@
 
 		function __construct()
 		{
-			$this->config = CreateObject('admin.soconfig', $GLOBALS['phpgw']->locations->get_id('property', '.admin'));
+			$this->config = CreateObject('admin.soconfig', (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.admin'));
 		}
 
 
@@ -35,7 +35,7 @@
 			if (!$this->config->config_data['fellesdata']['host'] || !$this->ping($this->config->config_data['fellesdata']['host']))
 			{
 				$message = "Database server {$this->config->config_data['fellesdata']['host']} is not accessible";
-				phpgwapi_cache::message_set($message, 'error');
+				\App\modules\phpgwapi\services\Cache::message_set($message, 'error');
 				return false;
 			}
 
@@ -64,7 +64,7 @@
 
 		function get_ressurs_name()
 		{
-			$ressursnr_id = phpgw::get_var('ressursnr_id', 'int');
+			$ressursnr_id = \App\helpers\Sanitizer::get_var('ressursnr_id', 'int');
 
 			if(!$ressursnr_id)
 			{
@@ -97,7 +97,7 @@
 
 	}
 
-	$method = phpgw::get_var('method');
+	$method = \App\helpers\Sanitizer::get_var('method');
 
 	if($method == 'get_ressurs_name')
 	{

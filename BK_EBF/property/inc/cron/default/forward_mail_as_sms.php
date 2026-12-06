@@ -33,16 +33,14 @@
 
 		function execute( $data = array() )
 		{
-			$data['account_id'] = $GLOBALS['phpgw']->accounts->name2id($data['user']);
+			$data['account_id'] = (new \App\modules\phpgwapi\controllers\Accounts\Accounts())->name2id($data['user']);
 			$this->check_for_new_mail($data);
 		}
 
 		function check_for_new_mail( $data )
 		{
-			$GLOBALS['phpgw_info']['user']['account_id'] = $data['account_id'];
-			$GLOBALS['phpgw']->preferences->set_account_id($data['data_id'], true);
-
-			$GLOBALS['phpgw_info']['user']['preferences'] = $GLOBALS['phpgw']->preferences->read();
+			\App\modules\phpgwapi\services\Settings::getInstance()->update('user', ['account_id' => $data['account_id']]);
+			\App\modules\phpgwapi\services\Preferences::getInstance()->setAccountId($data['data_id']);
 
 			$boPreferences = CreateObject('felamimail.bopreferences');
 

@@ -4,9 +4,9 @@
 //_debug_array($action);
 	// this routine will only work with the exact configuration of Bergen Bolig og Byfornyelse - but can serve as an example
 
-	$db = & $GLOBALS['phpgw']->db;
+	$db = \App\Database\Db::getInstance();
 
-	$location_id = $GLOBALS['phpgw']->locations->get_id('property', '.entity.2.11');
+	$location_id = (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.entity.2.11');
 
 //	$sql = "SELECT innflyttet FROM fm_entity_2_11 WHERE location_code ='" . $values['location_code'] . "'";
 

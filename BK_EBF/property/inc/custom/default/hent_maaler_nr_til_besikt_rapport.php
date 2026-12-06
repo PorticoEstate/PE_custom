@@ -16,8 +16,8 @@
 		function __construct()
 		{
 			parent::__construct();
-			$this->db = & $GLOBALS['phpgw']->db;
-			$this->account = $GLOBALS['phpgw_info']['user']['account_id'];
+			$this->db = \App\Database\Db::getInstance();
+			$this->account = \App\modules\phpgwapi\services\Settings::getInstance()->get('user')['account_id'];
 
 			if ($this->acl_location != '.entity.2.17')
 			{
@@ -28,7 +28,7 @@
 		function update_data( $values, $values_attribute = array() )
 		{
 
-			$location_id_maaler = $GLOBALS['phpgw']->locations->get_id('property', '.entity.1.11');
+			$location_id_maaler = (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.entity.1.11');
 
 //			$sql = "SELECT maaler_nr as maaler_nr FROM fm_entity_1_11 WHERE location_code='{$values['location_code']}'";
 			$sql = "SELECT json_representation->>'maaler_nr' as maaler_nr FROM fm_bim_item"
@@ -42,7 +42,7 @@
 			{
 				if ($maaler_nr)
 				{
-					$location_id_rapport = $GLOBALS['phpgw']->locations->get_id('property', '.entity.2.17');
+					$location_id_rapport = (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.entity.2.17');
 //					$sql = "UPDATE fm_entity_2_17 SET maaler_nr= '{$maaler_nr}' WHERE location_code='{$values['location_code']}'";
 					$sql = "UPDATE fm_bim_item SET json_representation=jsonb_set(json_representation, '{maaler_nr}', '\"{$maaler_nr}\"', true)"
 						. " WHERE location_id = {$location_id_rapport}"
@@ -52,7 +52,7 @@
 				}
 			}
 
-			$location_id_bod = $GLOBALS['phpgw']->locations->get_id('property', '.entity.1.14');
+			$location_id_bod = (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.entity.1.14');
 //			$sql = "SELECT beskrivelse FROM fm_entity_1_14 WHERE location_code='{$values['location_code']}'";
 			$sql = "SELECT json_representation->>'beskrivelse' as beskrivelse FROM fm_bim_item"
 				. " WHERE location_id = {$location_id_bod}"
@@ -180,7 +180,7 @@
 						case 'br_slokk_app_skiftet':
 							if ($entry['value'])
 							{
-								$location_id_br_slokk_app = $GLOBALS['phpgw']->locations->get_id('property', '.entity.1.10');
+								$location_id_br_slokk_app = (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.entity.1.10');
 								$new_value = $entry['value'];
 //								$sql = "SELECT skiftet, id FROM fm_entity_1_10 WHERE location_code ='{$values['location_code']}'";
 								$sql = "SELECT json_representation->>'skiftet' as skiftet, id FROM fm_bim_item"
@@ -228,7 +228,7 @@
 
 		private function add_bod( $beskrivelse, $location_code, $address )
 		{
-			$location_id = $GLOBALS['phpgw']->locations->get_id('property', '.entity.1.14');
+			$location_id = (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.entity.1.14');
 			$location = explode('-', $location_code);
 			$value_set = array();
 
@@ -258,7 +258,7 @@
 
 		private function br_slokk_app( $date, $location_code, $address )
 		{
-			$location_id = $GLOBALS['phpgw']->locations->get_id('property', '.entity.1.10');
+			$location_id = (new \App\modules\phpgwapi\controllers\Locations())->get_id('property', '.entity.1.10');
 			$location = explode('-', $location_code);
 			$value_set = array();
 
